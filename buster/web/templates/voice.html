@@ -1,154 +1,148 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="system">
+<!doctype html>
+<html lang="en" class="bds" data-mode="{{ mode }}"{% if mode_auto %} data-mode-auto{% endif %}
+      data-season="{{ season }}"{% if season_variant %} data-season-variant="{{ season_variant }}"{% endif %}{% if season_lock %} data-season-lock{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Buster Voice</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐰</text></svg>">
+  <meta name="color-scheme" content="dark">
+  <title>Buster · Voice</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/ds/tokens.css">
+  <link rel="stylesheet" href="/static/ds/background.css">
+  <link rel="stylesheet" href="/static/ds/components.css">
+  <link rel="stylesheet" href="/static/ds/seasons.css">
+  <script type="application/json" id="buster-seasons">{{ seasons_json|safe }}</script>
+  <script type="module" src="/static/ds/buster.js"></script>
   <style>
-    :root { --bg:#0f1216; --fg:#e6e9ee; --muted:#9aa4b2; --accent:#5b8dff;
-            --ok:#1f9d55; --card:#171b21; --border:#2a313b; }
-    @media (prefers-color-scheme: light) { :root { --bg:#f6f7f9; --fg:#1a1d23;
-      --muted:#6b7280; --accent:#2f6df6; --card:#fff; --border:#dfe3ea; } }
-    * { box-sizing: border-box; }
-    body { margin:0; min-height:100vh; background:var(--bg); color:var(--fg);
-      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-      display:flex; flex-direction:column; align-items:center; padding:24px; gap:18px; }
-    .rabbit { font-size:56px; line-height:1; margin-top:16px; }
-    h1 { margin:0; font-size:20px; font-weight:700; }
-    .sub { color:var(--muted); font-size:13px; }
-    .mic { width:120px; height:120px; border-radius:50%; border:none; cursor:pointer;
-      background:var(--accent); color:#fff; font-size:15px; font-weight:700;
-      box-shadow:0 6px 24px rgba(0,0,0,.25); transition:transform .1s; }
-    .mic:active { transform:scale(.96); }
-    .mic.listening { background:var(--ok); animation:pulse 1.2s infinite; }
-    @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(31,157,85,.5)}
-      70%{box-shadow:0 0 0 22px rgba(31,157,85,0)} 100%{box-shadow:0 0 0 0 rgba(31,157,85,0)} }
-    .status { min-height:22px; color:var(--muted); font-size:14px; }
-    .log { width:100%; max-width:620px; display:flex; flex-direction:column; gap:10px; }
-    .bubble { padding:12px 14px; border-radius:14px; max-width:88%; white-space:pre-wrap; }
-    .you { align-self:flex-end; background:var(--accent); color:#fff; }
-    .buster { align-self:flex-start; background:var(--card); border:1px solid var(--border); }
-    .meta { font-size:10px; color:var(--muted); margin-top:5px; }
-    .controls { display:flex; gap:12px; align-items:center; flex-wrap:wrap; justify-content:center; }
-    label { font-size:13px; color:var(--muted); display:flex; gap:6px; align-items:center; }
-    select, .toggle { background:var(--card); color:var(--fg); border:1px solid var(--border);
-      border-radius:8px; padding:6px 10px; }
-    .announce { align-self:center; background:rgba(31,157,85,.15); color:var(--ok);
-      border-radius:999px; padding:6px 14px; font-size:13px; font-weight:600; }
+    body { min-height: 100dvh; }
+    .voice { position: relative; z-index: 1; display: grid; justify-items: center; gap: 16px; max-width: 680px; margin: 0 auto; padding: 24px 16px 48px; }
+    .voice__top { width: 100%; display: flex; align-items: center; justify-content: space-between; }
+    .voice__top a { color: var(--text-secondary); text-decoration: none; display: inline-flex; gap: 6px; align-items: center; font-size: var(--fs-sm); }
+    .voice h1 { font-size: var(--fs-2xl); }
+    .voice buster-companion { --bc-size: min(260px, 60vw); }
+    .voice buster-waveform { width: min(360px, 80vw); }
+    .status { min-height: 20px; color: var(--text-muted); font-size: var(--fs-sm); text-align: center; }
+    .log { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+    .log .bds-bubble { max-width: 88%; white-space: pre-wrap; }
+    .you { align-self: flex-end; }
+    .them { align-self: flex-start; }
+    .meta { font-size: var(--fs-xs); color: var(--text-muted); margin-top: 6px; }
+    .announce { align-self: center; }
+    .controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: center; }
+    .controls .bds-select { width: auto; min-height: 32px; }
   </style>
 </head>
 <body>
-  <div class="rabbit">🐰</div>
-  <h1>Buster Voice</h1>
-  <div class="sub">Tap to talk · Buster speaks back · announces when agents finish</div>
-
-  <button class="mic" id="mic">🎙 Tap&nbsp;to&nbsp;talk</button>
-  <div class="status" id="status"></div>
-
+<buster-space></buster-space>
+<main class="voice">
+  <div class="voice__top"><a href="/"><buster-icon name="overview" size="16"></buster-icon>Back to Buster</a>
+    <button class="bds-iconbtn" type="button" data-bds-mode-toggle aria-label="Operations mode" title="Toggle Companion / Operations mode"><buster-icon name="gauge"></buster-icon></button></div>
+  <buster-companion id="bot" data-primary state="idle" message="Tap the mic and talk to me. 🎙️"></buster-companion>
+  <h1 class="bds-gradient-text">Buster Voice</h1>
+  <p class="bds-muted">Tap to talk · Buster speaks back · announces when agents finish</p>
+  <buster-waveform id="wave" bars="32"></buster-waveform>
+  <button class="bds-btn bds-btn--primary bds-btn--lg" id="mic" type="button"><buster-icon name="mic" size="18"></buster-icon><span>Tap to talk</span></button>
+  <div class="status" id="status" role="status"></div>
   <div class="controls">
-    <label>Voice
-      <select id="voice"></select>
-    </label>
-    <label><input type="checkbox" id="speakReplies" checked> Speak replies</label>
-    <label><input type="checkbox" id="announce" checked> Announce agent-done</label>
+    <label class="bds-inline bds-muted">Voice <select class="bds-select" id="voice"></select></label>
+    <label class="bds-inline"><input class="bds-switch" type="checkbox" id="speakReplies" checked> Speak replies</label>
+    <label class="bds-inline"><input class="bds-switch" type="checkbox" id="announce" checked> Announce agent-done</label>
   </div>
+  <div class="log" id="log" role="log" aria-live="polite"></div>
+</main>
+<script type="module">
+  import { BusterDS } from "/static/ds/buster.js";
+  const $ = (s) => document.querySelector(s);
+  const api = (p, o) => fetch("/api" + p, o).then((r) => r.json());
+  const log = $("#log"), statusEl = $("#status"), bot = $("#bot"), wave = $("#wave"), mic = $("#mic");
+  document.addEventListener("buster:mode", (e) => { document.cookie = `buster_mode=${e.detail.mode}; path=/; max-age=31536000; SameSite=Lax`; });
 
-  <div class="log" id="log"></div>
+  // ---- speech synthesis (talk back) ----
+  let voices = [], webHint = "";
+  const loadWebVoices = () => { voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; };
+  if (window.speechSynthesis) { loadWebVoices(); speechSynthesis.onvoiceschanged = loadWebVoices; }
+  function speak(text) {
+    if (!$("#speakReplies").checked || !window.speechSynthesis) return;
+    const u = new SpeechSynthesisUtterance(text);
+    if (webHint) { const v = voices.find((v) => (v.name || "").toLowerCase().includes(webHint.toLowerCase())); if (v) u.voice = v; }
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }
+  // Populate the voice picker from Buster's catalog (same options as the CLI).
+  api("/voice").then((cfg) => {
+    const sel = $("#voice");
+    (cfg.voices || []).forEach((v) => {
+      const o = document.createElement("option");
+      o.value = v.web_hint || v.name; o.textContent = v.name;
+      if (v.key === cfg.voice) { o.selected = true; webHint = v.web_hint || ""; }
+      sel.appendChild(o);
+    });
+    sel.onchange = () => { webHint = sel.value; };
+  }).catch(() => {});
 
-  <script>
-    const $ = s => document.querySelector(s);
-    const api = (p, o) => fetch("/api" + p, o).then(r => r.json());
-    const log = $("#log"), statusEl = $("#status");
-
-    // ---- speech synthesis (talk back) ----
-    let voices = [];
-    let webHint = "";           // browser voice name hint from the chosen catalog voice
-    function loadWebVoices() { voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; }
-    if (window.speechSynthesis) { loadWebVoices(); speechSynthesis.onvoiceschanged = loadWebVoices; }
-
-    function speak(text) {
-      if (!$("#speakReplies").checked || !window.speechSynthesis) return;
-      const u = new SpeechSynthesisUtterance(text);
-      if (webHint) {
-        const v = voices.find(v => (v.name || "").toLowerCase().includes(webHint.toLowerCase()));
-        if (v) u.voice = v;
-      }
-      speechSynthesis.cancel();
-      speechSynthesis.speak(u);
-    }
-
-    // Populate the voice picker from Buster's catalog (same options as the CLI).
-    api("/voice").then(cfg => {
-      const sel = $("#voice");
-      (cfg.voices || []).forEach(v => {
-        const o = document.createElement("option");
-        o.value = v.web_hint || v.name; o.textContent = v.name;
-        if (v.key === cfg.voice) { o.selected = true; webHint = v.web_hint || ""; }
-        sel.appendChild(o);
-      });
-      sel.onchange = () => { webHint = sel.value; };
-    }).catch(() => {});
-
-    function bubble(cls, text, meta) {
-      const d = document.createElement("div");
-      d.className = "bubble " + cls;
-      d.textContent = text;
-      if (meta) { const m = document.createElement("div"); m.className = "meta"; m.textContent = meta; d.appendChild(m); }
-      log.appendChild(d); window.scrollTo(0, document.body.scrollHeight);
-      return d;
-    }
-
-    async function ask(text) {
-      bubble("you", text);
-      const thinking = bubble("buster", "…");
-      try {
-        const r = await api("/ask", { method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt: text }) });
-        thinking.textContent = r.content || "(no reply)";
-        const m = document.createElement("div"); m.className = "meta";
-        m.textContent = `${r.model} · ${r.inference_location} · left machine: ${r.external_data_shared ? "yes" : "no"}`;
-        thinking.appendChild(m);
-        speak(r.content || "");
-      } catch (e) { thinking.textContent = "Error: " + e.message; }
-    }
-
-    // ---- speech recognition (listen) ----
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const mic = $("#mic");
-    if (!SR) {
-      statusEl.textContent = "This browser has no speech recognition. Use Chrome/Edge, or the Chat page to type.";
-      mic.disabled = true;
-    } else {
-      const rec = new SR();
-      rec.lang = "en-US"; rec.interimResults = false; rec.maxAlternatives = 1;
-      let listening = false;
-      mic.onclick = () => { listening ? rec.stop() : rec.start(); };
-      rec.onstart = () => { listening = true; mic.classList.add("listening");
-        mic.textContent = "● Listening"; statusEl.textContent = "Listening…"; };
-      rec.onend = () => { listening = false; mic.classList.remove("listening");
-        mic.textContent = "🎙 Tap to talk"; statusEl.textContent = ""; };
-      rec.onerror = e => { statusEl.textContent = "Mic error: " + e.error; };
-      rec.onresult = e => {
-        const text = e.results[0][0].transcript;
-        statusEl.textContent = "";
-        if (text.trim()) ask(text.trim());
-      };
-    }
-
-    // ---- SSE: speak agent-done announcements ----
+  function bubble(cls, text, meta) {
+    const d = document.createElement("div");
+    d.className = "bds-bubble " + (cls === "you" ? "bds-bubble--user you" : "them");
+    d.textContent = text;
+    if (meta) { const m = document.createElement("div"); m.className = "meta"; m.textContent = meta; d.appendChild(m); }
+    log.appendChild(d); d.scrollIntoView({ block: "end" });
+    return d;
+  }
+  async function ask(text) {
+    bubble("you", text);
+    const pending = bubble("them", "…");
+    bot.state = "thinking";
     try {
-      const src = new EventSource("/api/events");
-      src.addEventListener("voice.announce", e => {
-        if (!$("#announce").checked) return;
-        let data = {}; try { data = JSON.parse(e.data); } catch (_) {}
-        const text = data.title || "";
-        if (!text) return;
-        const a = document.createElement("div"); a.className = "announce"; a.textContent = "🔔 " + text;
-        log.appendChild(a); window.scrollTo(0, document.body.scrollHeight);
-        speak(text);
-      });
-    } catch (_) {}
-  </script>
+      const r = await api("/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt: text }) });
+      pending.textContent = r.content || "(no reply)";
+      const m = document.createElement("div"); m.className = "meta";
+      m.textContent = `${r.model} · ${r.inference_location} · left machine: ${r.external_data_shared ? "yes" : "no"}`;
+      pending.appendChild(m);
+      bot.celebrate();
+      speak(r.content || "");
+    } catch (e) { pending.textContent = "Error: " + e.message; bot.state = "error"; }
+  }
+
+  // ---- speech recognition (listen) ----
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let stream = null;
+  const stopStream = () => { wave._meter?.stop?.(); bot.detachAudio?.(); stream?.getTracks().forEach((t) => t.stop()); stream = null; };
+  if (!SR) {
+    statusEl.textContent = "This browser has no speech recognition. Use Chrome/Edge, or the Chat page to type.";
+    mic.disabled = true;
+  } else {
+    const rec = new SR();
+    rec.lang = "en-US"; rec.interimResults = false; rec.maxAlternatives = 1;
+    let listening = false;
+    mic.onclick = () => { listening ? rec.stop() : rec.start(); };
+    rec.onstart = async () => {
+      listening = true; bot.state = "listening"; wave.setAttribute("active", "");
+      mic.lastElementChild.textContent = "Listening… tap to stop"; statusEl.textContent = "Listening…";
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); if (listening) { wave.attachStream(stream); bot.attachStream(stream); } else stopStream(); } catch (_) { /* level meter optional */ }
+    };
+    rec.onend = () => {
+      listening = false; stopStream(); wave.removeAttribute("active");
+      if (bot.state === "listening") bot.state = "idle";
+      mic.lastElementChild.textContent = "Tap to talk"; statusEl.textContent = "";
+    };
+    rec.onerror = (e) => { statusEl.textContent = "Mic error: " + e.error; bot.state = "needs-help"; };
+    rec.onresult = (e) => { const text = e.results[0][0].transcript; statusEl.textContent = ""; if (text.trim()) ask(text.trim()); };
+  }
+
+  // ---- SSE: speak agent-done announcements ----
+  try {
+    const src = new EventSource("/api/events");
+    const opened = Date.now();
+    src.addEventListener("voice.announce", (e) => {
+      if (!$("#announce").checked) return;
+      let data = {}; try { data = JSON.parse(e.data); } catch (_) {}
+      const text = data.title || "";
+      if (!text || Date.parse(data.timestamp) < opened - 3000) return;
+      const a = document.createElement("span"); a.className = "bds-chip announce"; a.dataset.accent = "green"; a.textContent = "🔔 " + text;
+      log.appendChild(a); a.scrollIntoView({ block: "end" });
+      bot.celebrate(); bot.say(text, { duration: 4000 });
+      speak(text);
+    });
+  } catch (_) {}
+</script>
 </body>
 </html>

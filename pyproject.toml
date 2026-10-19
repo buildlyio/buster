@@ -50,6 +50,9 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["buster"]
+# Vendored Buster design system (static CSS/JS, synced from buster-design) and the
+# web templates ship inside the package; list them explicitly so they are never dropped.
+artifacts = ["buster/web/static/**", "buster/web/templates/**"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "toolpacks" = "buster/_bundled/toolpacks"

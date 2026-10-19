@@ -22,6 +22,7 @@ from buster.buildly import get_buildly_adapter
 from buster.config import load_config
 from buster.diagnostics import run_doctor
 from buster.diagnostics.network import run_network_check
+from buster.diagnostics.stats import sample as stats_sample
 from buster.diagnostics.system import run_system_check
 from buster.discovery import build_self_manifest, get_discovery
 from buster.events import get_event_bus
@@ -125,10 +126,15 @@ async def conversations() -> dict:
     return {"conversations": get_task_store().list_conversations()}
 
 
+class NewConversationRequest(BaseModel):
+    title: str = "Conversation"
+
+
 @router.post("/conversations")
-async def new_conversation() -> dict:
-    cid = get_task_store().create_conversation()
-    return {"id": cid}
+async def new_conversation(req: NewConversationRequest | None = None) -> dict:
+    title = ((req.title if req else "") or "Conversation").strip()[:80] or "Conversation"
+    cid = get_task_store().create_conversation(title=title)
+    return {"id": cid, "title": title}
 
 
 @router.get("/conversations/{cid}/messages")
@@ -225,6 +231,12 @@ async def report_show(report_id: str) -> dict:
 @router.get("/system/check")
 async def system_check() -> dict:
     return {"checks": [c.model_dump() for c in run_system_check()]}
+
+
+@router.get("/system/stats")
+async def system_stats() -> dict:
+    """Live CPU/memory/disk/network figures + short in-process history (web UI charts)."""
+    return stats_sample()
 
 
 @router.get("/network/check")

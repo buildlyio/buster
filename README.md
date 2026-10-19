@@ -25,6 +25,25 @@ deterministically.
 
 ## Screenshots
 
+The web UI uses the shared **Buster design system** (vendored in
+`buster/web/static/ds`, synced from `buster-design` with `sync.sh`): a premium,
+playful sci-fi companion shell with a sidebar (Overview, Chat, Systems, Network,
+Agents, Workflows, Connections, Knowledge, Projects), live status chips, and an
+animated Buster companion that reacts to what it is doing — thinking while the
+agent runs, discovering on tool/research events, celebrating completed tasks and
+asking for help on alerts. The **Overview** shows real data: system health,
+today's goals (tasks + alerts), live activity from the event stream, a network
+map, CPU & memory history, active agents and connected services.
+
+Two modes with the same features, toggled from the top bar (remembered per
+browser): **Companion** (expressive) and **Operations** (calm, dense, for
+technical work). Motion adapts to Reduce Motion, battery and frame rate, and a
+seasonal layer (Halloween, Thanksgiving, Winter, New Year) follows the calendar —
+configure it under `[ui]` in `config.toml` (`mode`, `season`, `seasons_enabled`,
+`season_windows`).
+
+> The images below predate the design-system UI and will be refreshed.
+
 | Chat — local-first, shows inference location | System diagnostics |
 |---|---|
 | ![Chat](docs/img/ui-chat.png) | ![System](docs/img/ui-system.png) |
@@ -34,8 +53,8 @@ deterministically.
 | ![Nodes](docs/img/ui-nodes.png) | ![Reports](docs/img/ui-reports.png) |
 
 > Every assistant reply shows the model, where inference happened (`device` /
-> `lan` / `remote`), and whether data left the machine — visible in the chat
-> footer and the live activity stream on the right.
+> `lan` / `remote`), and whether data left the machine — visible under each chat
+> reply and in the Live Activity card.
 
 ---
 
@@ -94,7 +113,7 @@ conversations, tasks, and reports.
 flowchart TB
     subgraph Clients
         CLI["CLI<br/>(Typer + Rich)"]
-        WEB["Web UI<br/>(FastAPI + Jinja + HTMX)"]
+        WEB["Web UI<br/>(FastAPI + Jinja + Buster design system)"]
     end
     subgraph Core["Buster Core"]
         API["REST API + SSE event stream"]

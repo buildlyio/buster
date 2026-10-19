@@ -174,6 +174,22 @@ class OnboardingConfig(BaseModel):
     completed: bool = False
 
 
+class UIConfig(BaseModel):
+    """Web UI look & feel (Buster design system)."""
+
+    # Default mode when the browser has no saved choice: expressive companion
+    # mode or calm, dense operations mode. The toggle in the top bar overrides
+    # this per browser (cookie + localStorage).
+    mode: Literal["companion", "operations"] = "companion"
+    # Seasonal theme: "auto" follows the calendar windows; any other value
+    # forces that season for every browser ("none" turns decorations off).
+    season: Literal["auto", "none", "halloween", "thanksgiving", "winter", "newyear"] = "auto"
+    seasons_enabled: bool = True
+    # Custom calendar windows: [{season, variant?, start: "MM-DD", end: "MM-DD"}].
+    # Empty = the design system's default calendar.
+    season_windows: list[dict[str, str]] = Field(default_factory=list)
+
+
 class AgentRuntime(BaseModel):
     id: str = ""
     runtime_type: str = "hermes"
@@ -201,6 +217,7 @@ class BusterConfig(BaseModel):
     runtimes: RuntimesConfig = Field(default_factory=RuntimesConfig)
     scheduler: SchedulerConfig = Field(default_factory=SchedulerConfig)
     onboarding: OnboardingConfig = Field(default_factory=OnboardingConfig)
+    ui: UIConfig = Field(default_factory=UIConfig)
     agent: AgentModeConfig = Field(default_factory=AgentModeConfig)
 
     @property

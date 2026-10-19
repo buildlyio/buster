@@ -1,68 +1,91 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="system" data-mode="modern">
+<!doctype html>
+<html lang="en" class="bds" data-mode="{{ mode }}"{% if mode_auto %} data-mode-auto{% endif %}
+      data-season="{{ season }}"{% if season_variant %} data-season-variant="{{ season_variant }}"{% endif %}{% if season_lock %} data-season-lock{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Buster</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐰</text></svg>">
+  <meta name="color-scheme" content="dark">
+  <title>Buster · {{ active_label }}</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2338bdf8'/%3E%3Cstop offset='1' stop-color='%23a855f7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='8' y='14' width='48' height='38' rx='16' fill='%23101640' stroke='url(%23g)' stroke-width='4'/%3E%3Cpath d='M22 33q4-5 8 0M34 33q4-5 8 0' stroke='%2367e8f9' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/ds/tokens.css">
+  <link rel="stylesheet" href="/static/ds/background.css">
+  <link rel="stylesheet" href="/static/ds/components.css">
+  <link rel="stylesheet" href="/static/ds/seasons.css">
   <link rel="stylesheet" href="/static/app.css">
+  <script type="application/json" id="buster-seasons">{{ seasons_json|safe }}</script>
+  <script type="module" src="/static/ds/buster.js"></script>
+  <script type="module" src="/static/app.js"></script>
 </head>
 <body>
-  <div class="app">
-    <aside class="sidebar">
-      <div class="brand">
-        <span class="logo">🐰</span>
-        <div>
-          <div class="brand-name">Buster</div>
-          <div class="brand-sub">local-first</div>
-        </div>
-      </div>
-      <nav class="nav">
-        {% for key, label in sections %}
-        <a class="nav-item {% if key == active %}active{% endif %}" href="/ui/{{ key }}"
-          data-section="{{ key }}">{{ label }}</a>
-        {% endfor %}
-        <a class="nav-item {% if 'tokens' == active %}active{% endif %}" href="/ui/tokens" data-section="tokens">Tokens</a>
-        <a class="nav-item" href="/voice" target="_blank" rel="noopener">🎙 Voice</a>
+<buster-space></buster-space>
+
+<div class="bds-app" id="app">
+  <!-- ================= Top bar ================= -->
+  <header class="bds-topbar">
+    <div class="bds-topbar__start">
+      <span class="bds-traffic" aria-hidden="true"><i></i><i></i><i></i></span>
+      <button class="bds-iconbtn bds-show-phone" type="button" data-bds-toggle="sidebar" aria-expanded="false" aria-label="Open navigation"><buster-icon name="menu"></buster-icon></button>
+      <button class="bds-iconbtn bds-hide-phone" type="button" id="sidebar-toggle" aria-pressed="false" aria-label="Toggle sidebar" title="Collapse sidebar"><buster-icon name="sidebar"></buster-icon></button>
+      <a class="bds-iconbtn bds-hide-phone bell" href="/ui/alerts" data-nav="alerts" aria-label="Alerts" title="Alerts"><buster-icon name="bell"></buster-icon><span class="bell__count" id="bell-count" hidden></span></a>
+      <form class="bds-search" id="search" role="search" autocomplete="off">
+        <buster-icon name="search" size="16"></buster-icon>
+        <input type="search" data-bds-search name="q" list="search-sections" placeholder="Search anything…" aria-label="Search sections and memory">
+        <kbd class="bds-kbd">⌘K</kbd>
+        <datalist id="search-sections">
+          {% for key, label in sections %}<option value="{{ label }}"></option>{% endfor %}
+        </datalist>
+      </form>
+    </div>
+    <a class="bds-topbar__brand" href="/" data-nav="overview">
+      <buster-companion size="sm" no-follow aria-hidden="true"></buster-companion>
+      <div><b>Buster</b><small>Your AI operations companion</small></div>
+    </a>
+    <div class="bds-topbar__end">
+      <a class="bds-chip" data-accent="green" id="chip-ai" href="/ui/settings" data-nav="settings" title="Local AI status"><i class="bds-dot bds-dot--idle"></i><span>Local AI</span></a>
+      <a class="bds-chip" data-accent="blue" id="chip-services" href="/ui/nodes" data-nav="nodes" title="Discovered services"><i class="bds-dot bds-dot--info"></i><span>– Services</span></a>
+      <a class="bds-chip" data-accent="violet" id="chip-agents" href="/ui/agents" data-nav="agents" title="Agent runtimes"><i class="bds-dot bds-dot--violet"></i><span>– Agents</span></a>
+      <button class="bds-iconbtn" type="button" data-bds-mode-toggle aria-pressed="{{ 'true' if mode == 'operations' else 'false' }}" aria-label="Operations mode" title="Toggle Companion / Operations mode"><buster-icon name="gauge"></buster-icon></button>
+      <a class="bds-orb" href="/ui/settings" data-nav="settings" aria-label="Settings" title="Settings"></a>
+    </div>
+  </header>
+
+  <!-- ================= Sidebar ================= -->
+  <aside class="bds-sidebar" aria-label="Primary">
+    <a class="bds-brand" href="/" data-nav="overview">
+      <buster-companion size="sm" no-follow aria-hidden="true"></buster-companion>
+      <div><b>Buster</b><small>Always here for you</small></div>
+    </a>
+    <nav class="bds-nav" aria-label="Main" id="nav">
+      {% for g in nav if g.sidebar is not defined or g.sidebar %}
+      <a class="bds-nav-item" href="{{ '/' if g.sections[0] == 'overview' else '/ui/' ~ g.sections[0] }}" data-nav="{{ g.sections[0] }}" data-group="{{ g.key }}"{% if g.key == group.key %} aria-current="page"{% endif %}><buster-icon name="{{ g.icon }}"></buster-icon><span>{{ g.label }}</span>{% if g.key == 'agents' %}<span class="bds-nav-item__meta"><span class="bds-badge bds-badge--info" id="nav-agents-count" hidden></span></span>{% elif g.key == 'systems' %}<span class="bds-nav-item__meta"><span class="bds-badge bds-badge--warn" id="nav-alerts-count" hidden></span></span>{% endif %}</a>
+      {% endfor %}
+    </nav>
+    <div>
+      <div class="bds-nav-title">Shortcuts</div>
+      <nav class="bds-nav" aria-label="Shortcuts">
+        <a class="bds-nav-item" href="/ui/chat" data-shortcut="1"><span class="bds-shortcut-dot" style="--chip-accent: var(--c-pink)"></span><span>Daily brief</span><span class="bds-nav-item__meta"><kbd class="bds-kbd">⌘1</kbd></span></a>
+        <a class="bds-nav-item" href="/ui/system" data-shortcut="2"><span class="bds-shortcut-dot" style="--chip-accent: var(--c-green)"></span><span>Run diagnostics</span><span class="bds-nav-item__meta"><kbd class="bds-kbd">⌘2</kbd></span></a>
+        <a class="bds-nav-item" href="/ui/network" data-shortcut="3"><span class="bds-shortcut-dot" style="--chip-accent: var(--c-cyan)"></span><span>Scan network</span><span class="bds-nav-item__meta"><kbd class="bds-kbd">⌘3</kbd></span></a>
+        <a class="bds-nav-item" href="/ui/agents" data-shortcut="4"><span class="bds-shortcut-dot" style="--chip-accent: var(--c-violet-soft)"></span><span>New agent</span><span class="bds-nav-item__meta"><kbd class="bds-kbd">⌘4</kbd></span></a>
+        <a class="bds-nav-item" href="/voice" data-shortcut="5"><span class="bds-shortcut-dot" style="--chip-accent: var(--c-amber)"></span><span>Voice mode</span><span class="bds-nav-item__meta"><kbd class="bds-kbd">⌘5</kbd></span></a>
       </nav>
-      <div class="status-badge" id="status-badge">
-        <div class="dot" id="status-dot"></div>
-        <span id="status-text">connecting…</span>
+    </div>
+    <div class="bds-sidebar__footer">
+      <div class="bds-card bds-listening" id="listening" role="button" tabindex="0" aria-pressed="false" aria-label="Talk to Buster (Option+Space)">
+        <buster-companion size="md" state="idle" ground="none" no-follow bubble="top" aria-hidden="true" id="listener"></buster-companion>
+        <b id="listening-title">Tap to talk</b>
+        <buster-waveform bars="26" id="wave"></buster-waveform>
+        <small id="listening-hint">Click or press ⌥ Space to talk</small>
       </div>
-    </aside>
+    </div>
+  </aside>
 
-    <main class="content">
-      <header class="topbar">
-        <h1 id="section-title">{{ active|capitalize }}</h1>
-        <div class="modes">
-          <label>Theme
-            <select id="theme-select">
-              <option value="system">System</option>
-              <option value="light">Light</option>
-              <option value="dark">Dark</option>
-              <option value="contrast">High contrast</option>
-            </select>
-          </label>
-          <label>Mode
-            <select id="mode-select">
-              <option value="modern">Modern</option>
-              <option value="terminal">Terminal</option>
-              <option value="compact">Compact</option>
-            </select>
-          </label>
-        </div>
-      </header>
+  <!-- ================= Main ================= -->
+  <main class="bds-main" id="main" tabindex="-1">
+    <div id="view" data-section="{{ active }}"></div>
+  </main>
+</div>
 
-      <section class="panel" id="panel"><!-- section content injected here --></section>
-    </main>
-
-    <aside class="activity">
-      <div class="activity-head">Activity</div>
-      <div class="activity-stream" id="activity"></div>
-    </aside>
-  </div>
-
-  <script>window.__ACTIVE__ = "{{ active }}";</script>
-  <script src="/static/app.js"></script>
+<script type="application/json" id="buster-ui">{{ {"active": active, "nav": nav, "sections": sections}|tojson }}</script>
 </body>
 </html>
