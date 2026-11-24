@@ -1,0 +1,25 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <style>
+    body { font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+           width: 260px; margin: 0; padding: 12px; color: #1f2430; }
+    h1 { font-size: 14px; margin: 0 0 8px; }
+    .status { padding: 6px 8px; border-radius: 5px; margin-bottom: 8px; }
+    .status.ok { background: #e6f7ec; color: #1f9d55; }
+    .status.bad { background: #fdecea; color: #c0392b; }
+    p { margin: 4px 0; }
+    a { color: #2f6df6; }
+    button { width: 100%; padding: 7px; border: none; border-radius: 6px;
+             background: #2f6df6; color: #fff; font: inherit; cursor: pointer; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <h1>Buster Autofill</h1>
+  <div id="status" class="status">Checking…</div>
+  <p>Click the small "B" button next to a form field to draft and fill it.</p>
+  <button id="openOptions">Settings</button>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

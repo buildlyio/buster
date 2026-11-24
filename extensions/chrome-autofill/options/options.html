@@ -1,0 +1,71 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Buster Autofill — Settings</title>
+  <style>
+    body { font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+           max-width: 520px; margin: 24px auto; color: #1f2430; }
+    h1 { font-size: 18px; }
+    h2 { font-size: 14px; margin-top: 28px; border-top: 1px solid #ddd; padding-top: 16px; }
+    label { display: block; margin-top: 12px; font-weight: 600; }
+    input[type="text"], input[type="password"], input[type="url"], select {
+      width: 100%; box-sizing: border-box; padding: 6px 8px; margin-top: 4px;
+      border: 1px solid #ccc; border-radius: 5px; font: inherit;
+    }
+    .row { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+    .row label { margin: 0; }
+    button { margin-top: 16px; padding: 8px 16px; border: none; border-radius: 6px;
+             background: #2f6df6; color: #fff; font: inherit; cursor: pointer; }
+    .hint { color: #666; font-size: 12px; margin-top: 4px; }
+    .status { margin-top: 8px; font-size: 13px; }
+    .status.ok { color: #1f9d55; }
+    .status.bad { color: #c0392b; }
+    #cloud-fields { display: none; }
+    #cloud-fields.enabled { display: block; }
+  </style>
+</head>
+<body>
+  <h1>Buster Autofill</h1>
+  <p>Fills grant, job, advisory and fellowship application fields using your local
+     Assistant — local-first, in your own voice.</p>
+
+  <h2>Your Assistant</h2>
+  <label for="assistantUrl">Assistant URL</label>
+  <input type="url" id="assistantUrl" placeholder="http://127.0.0.1:8787" />
+  <div class="hint">The Assistant (built on Buster) running on this Mac, default port 8787.</div>
+
+  <label for="assistantToken">Token</label>
+  <input type="password" id="assistantToken" placeholder="paste from: assistant fields token" />
+  <div class="hint">Run <code>assistant fields token</code> in a terminal and paste it here.</div>
+
+  <button id="test">Test connection</button>
+  <div id="pingStatus" class="status"></div>
+
+  <h2>Cloud fallback (optional)</h2>
+  <p class="hint">Only used when you click "Research with cloud" on a specific field — never
+     automatic. Uses your own API key, sent directly from your browser to Anthropic/OpenAI.</p>
+  <div class="row">
+    <input type="checkbox" id="cloudFallbackEnabled" />
+    <label for="cloudFallbackEnabled">Enable cloud fallback</label>
+  </div>
+  <div id="cloud-fields">
+    <label for="cloudProvider">Provider</label>
+    <select id="cloudProvider">
+      <option value="anthropic">Anthropic (Claude)</option>
+      <option value="openai">OpenAI</option>
+    </select>
+    <label for="cloudModel">Model</label>
+    <input type="text" id="cloudModel" placeholder="claude-sonnet-5-5" />
+    <label for="cloudApiKey">API key</label>
+    <input type="password" id="cloudApiKey" placeholder="sk-..." />
+    <div class="hint">Stored only in this browser (chrome.storage.local), never sent to
+      Assistant or anywhere but the provider you chose.</div>
+  </div>
+
+  <button id="save">Save</button>
+  <div id="saveStatus" class="status"></div>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>
