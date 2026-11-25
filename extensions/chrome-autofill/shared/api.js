@@ -121,32 +121,105 @@ export async function fetchProfile() {
 }
 
 /**
- * Search for grants, jobs, advisory roles and fellowships that fit the user's profile.
+ * Kick off a search for grants, jobs, advisory roles and fellowships that fit the
+ * user's profile — fire-and-forget from the caller's point of view. Registers the
+ * search with Assistant (so it's visible/pollable even if the popup closes before the
+ * cloud call finishes), then runs the actual search and reports results back. Returns
+ * immediately with the search id; the caller polls `getOpportunitySearch` for status
+ * and `listOpportunities` for results.
+ *
  * Uses the user's own cloud API key (same opt-in as cloudResearch) since finding real,
  * current listings needs live web access the local model doesn't have. Anthropic's
  * server-side web search tool is used when available; OpenAI gets a best-effort prompt
  * from the model's own knowledge, clearly caveated either way as AI-suggested leads.
  */
-export async function findOpportunities({ query }) {
+export async function startOpportunitySearch({ query }) {
   const s = await getSettings();
   if (!s.cloudFallbackEnabled || !s.cloudApiKey) {
     throw new AssistantError("Cloud fallback isn't enabled — turn it on in options first.", 0);
   }
-  const profile = await fetchProfile();
-  const ask = `Find current, real grant programs, job openings, advisory positions and ` +
-    `fellowships that would be a good fit for this person/organization profile:\n\n` +
-    `${(profile || "").slice(0, 3000)}\n\n` +
-    (query ? `Specifically: ${query}\n\n` : "") +
-    `For each one you find, give: a title, the direct URL to the actual posting (not a search ` +
-    `results page), and one short sentence on why it fits this profile. Only include things ` +
-    `you're reasonably confident are real and currently open — skip anything you're not sure ` +
-    `exists. Return ONLY a JSON array like ` +
-    `[{"title": "...", "url": "...", "why": "..."}], no other text.`;
+  if (!s.assistantUrl || !s.assistantToken) {
+    throw new AssistantError("Assistant isn't configured yet — open the extension's options.", 0);
+  }
+  const { search_id: searchId } = await assistantPost(s, "/api/fields/opportunities/search",
+    { query: query || "" });
 
-  const text = s.cloudProvider === "anthropic"
-    ? await callAnthropicWithSearch(s, ask)
-    : await callOpenAIPlain(s, ask);
-  return { items: parseOpportunityList(text) };
+  // Runs after this function returns its result to the caller — the service worker
+  // stays alive for it because it's a pending fetch chain, not a timer.
+  runOpportunitySearch(s, searchId, query).catch((err) => {
+    console.error("Buster: opportunity search failed", err);
+  });
+
+  return { search_id: searchId };
+}
+
+async function runOpportunitySearch(s, searchId, query) {
+  try {
+    const profile = await fetchProfile();
+    const ask = `Find current, real grant programs, job openings, advisory positions and ` +
+      `fellowships that would be a good fit for this person/organization profile:\n\n` +
+      `${(profile || "").slice(0, 3000)}\n\n` +
+      (query ? `Specifically: ${query}\n\n` : "") +
+      `For each one you find, give: a title, the direct URL to the actual posting (not a ` +
+      `search results page), and one short sentence on why it fits this profile. Only ` +
+      `include things you're reasonably confident are real and currently open — skip ` +
+      `anything you're not sure exists. Return ONLY a JSON array like ` +
+      `[{"title": "...", "url": "...", "why": "..."}], no other text.`;
+
+    const text = s.cloudProvider === "anthropic"
+      ? await callAnthropicWithSearch(s, ask)
+      : await callOpenAIPlain(s, ask);
+    const items = parseOpportunityList(text);
+    await assistantPost(s, "/api/fields/opportunities/results", { search_id: searchId, items });
+  } catch (err) {
+    await assistantPost(s, "/api/fields/opportunities/results",
+      { search_id: searchId, items: [], error: String(err.message || err) }).catch(() => {});
+  }
+}
+
+async function assistantPost(s, path, body) {
+  const res = await fetch(`${s.assistantUrl.replace(/\/$/, "")}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Assistant-Token": s.assistantToken },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    const detail = await res.text().catch(() => "");
+    throw new AssistantError(`Assistant returned ${res.status}${detail ? `: ${detail}` : ""}`,
+                             res.status);
+  }
+  return res.json();
+}
+
+/** Poll a search started with startOpportunitySearch. */
+export async function getOpportunitySearch(searchId) {
+  const s = await getSettings();
+  const res = await fetch(
+    `${s.assistantUrl.replace(/\/$/, "")}/api/fields/opportunities/search/${searchId}`,
+    { headers: { "X-Assistant-Token": s.assistantToken } },
+  );
+  if (!res.ok) throw new AssistantError(`Assistant returned ${res.status}`, res.status);
+  return res.json();
+}
+
+/** Saved opportunities (optionally filtered by status: new | accepted | passed). */
+export async function listOpportunities(status = "") {
+  const s = await getSettings();
+  if (!s.assistantUrl || !s.assistantToken) {
+    throw new AssistantError("Assistant isn't configured yet — open the extension's options.", 0);
+  }
+  const qs = status ? `?status=${encodeURIComponent(status)}` : "";
+  const res = await fetch(`${s.assistantUrl.replace(/\/$/, "")}/api/fields/opportunities${qs}`, {
+    headers: { "X-Assistant-Token": s.assistantToken },
+  });
+  if (!res.ok) throw new AssistantError(`Assistant returned ${res.status}`, res.status);
+  return res.json(); // { items, counts }
+}
+
+/** Accept ("start working on it") or pass on a saved opportunity. */
+export async function setOpportunityStatus(id, status) {
+  const s = await getSettings();
+  return assistantPost(s, `/api/fields/opportunities/${id}/status`, { status });
 }
 
 function parseOpportunityList(text) {

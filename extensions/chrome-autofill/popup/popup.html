@@ -25,11 +25,23 @@
     textarea { width: 100%; box-sizing: border-box; min-height: 48px; padding: 6px 8px;
                border: 1px solid #ccc; border-radius: 5px; font: inherit; resize: vertical; }
     .opp-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px;
-                max-height: 280px; overflow-y: auto; }
+                max-height: 320px; overflow-y: auto; }
     .opp-card { border: 1px solid #e2e5ea; border-radius: 6px; padding: 8px; }
     .opp-card .title { font-weight: 600; font-size: 12.5px; }
     .opp-card .title a { text-decoration: none; }
     .opp-card .why { font-size: 11.5px; color: #555; margin-top: 3px; }
+    .opp-card .opp-actions { display: flex; gap: 6px; margin-top: 6px; }
+    .opp-card button { width: auto; margin-top: 0; padding: 4px 8px; font-size: 11.5px; }
+    .opp-card .opp-accept { background: #1f9d55; }
+    .opp-card .opp-pass { background: #6b7280; }
+    .opp-card .opp-badge { font-size: 10.5px; padding: 2px 6px; border-radius: 4px;
+                           display: inline-block; margin-top: 6px; }
+    .opp-card .opp-badge.accepted { background: #e6f7ec; color: #1f9d55; }
+    .opp-card .opp-badge.passed { background: #f1f2f4; color: #6b7280; }
+    .opp-filters { display: flex; gap: 6px; margin-top: 8px; }
+    .opp-filters button { width: auto; padding: 4px 8px; font-size: 11.5px; background: #e2e5ea;
+                          color: #1f2430; }
+    .opp-filters button.active { background: #2f6df6; color: #fff; }
     .hint { color: #666; font-size: 11.5px; margin-top: 6px; }
     .opp-status { font-size: 12px; margin-top: 8px; color: #666; }
   </style>
@@ -55,9 +67,16 @@
     <textarea id="oppQuery" placeholder="Optional: narrow it down (e.g. &quot;open source sustainability grants&quot;, &quot;CTO advisory roles&quot;)"></textarea>
     <button id="oppSearch">Search for opportunities</button>
     <div id="oppStatus" class="opp-status"></div>
+    <div class="opp-filters">
+      <button data-status="new" class="active">New</button>
+      <button data-status="accepted">Accepted</button>
+      <button data-status="passed">Passed</button>
+      <button data-status="">All</button>
+    </div>
     <div id="oppList" class="opp-list"></div>
     <div class="hint">Uses your cloud fallback (your own API key) to find current leads — these
-      are AI-suggested, always verify details on the real posting before applying.</div>
+      are AI-suggested, always verify details on the real posting before applying. Searches keep
+      running even if you close this popup — reopen it to see results.</div>
   </div>
 
   <script type="module" src="popup.js"></script>

@@ -1,7 +1,10 @@
 // MV3 service worker: the only place that talks to the Assistant/cloud APIs. The content
 // script sends a message per field; this relays to shared/api.js and sends the result back.
 
-import { draftField, cloudResearch, findOpportunities, pingAssistant } from "../shared/api.js";
+import {
+  draftField, cloudResearch, startOpportunitySearch, getOpportunitySearch,
+  listOpportunities, setOpportunityStatus, pingAssistant,
+} from "../shared/api.js";
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg?.type === "DRAFT_FIELD") {
@@ -16,8 +19,26 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       .catch((err) => sendResponse({ ok: false, error: String(err.message || err) }));
     return true;
   }
-  if (msg?.type === "FIND_OPPORTUNITIES") {
-    findOpportunities(msg.payload)
+  if (msg?.type === "START_OPPORTUNITY_SEARCH") {
+    startOpportunitySearch(msg.payload)
+      .then((result) => sendResponse({ ok: true, result }))
+      .catch((err) => sendResponse({ ok: false, error: String(err.message || err) }));
+    return true;
+  }
+  if (msg?.type === "GET_OPPORTUNITY_SEARCH") {
+    getOpportunitySearch(msg.payload.searchId)
+      .then((result) => sendResponse({ ok: true, result }))
+      .catch((err) => sendResponse({ ok: false, error: String(err.message || err) }));
+    return true;
+  }
+  if (msg?.type === "LIST_OPPORTUNITIES") {
+    listOpportunities(msg.payload?.status)
+      .then((result) => sendResponse({ ok: true, result }))
+      .catch((err) => sendResponse({ ok: false, error: String(err.message || err) }));
+    return true;
+  }
+  if (msg?.type === "SET_OPPORTUNITY_STATUS") {
+    setOpportunityStatus(msg.payload.id, msg.payload.status)
       .then((result) => sendResponse({ ok: true, result }))
       .catch((err) => sendResponse({ ok: false, error: String(err.message || err) }));
     return true;

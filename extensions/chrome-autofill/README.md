@@ -65,9 +65,14 @@ it for that page.
 Click the extension icon → **Opportunities** tab → **Search for opportunities**
 (optionally narrow it with a query like "open source sustainability grants"). Buster
 sends your Assistant profile to your cloud provider (requires cloud fallback, see
-below) with web search enabled, and lists real, current leads with a link and a
-one-line reason each fits — always AI-suggested, so verify the details on the actual
-posting before applying.
+below) with web search enabled, and saves real, current leads to your Assistant — each
+with a link and a one-line reason it fits — always AI-suggested, so verify the details
+on the actual posting before applying.
+
+The search keeps running even if you close the popup (results are saved to Assistant,
+not held in the popup), so reopen the **Opportunities** tab any time to check on it.
+Each new suggestion gets **Accept — start working on it** or **Pass**; use the
+**New / Accepted / Passed / All** filters to review your decisions later.
 
 ## Privacy
 
