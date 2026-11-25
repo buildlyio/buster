@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Buster: Grant & Application Autofill",
-  "version": "0.1.0",
-  "description": "Drafts and fills grant, job, advisory and fellowship application fields using your local Assistant (Buster) — in your own voice.",
+  "version": "0.2.0",
+  "description": "Drafts and fills grant, job, advisory and fellowship application fields using your local Assistant (Buster) — in your own voice. Also spots application forms and surfaces matching opportunities to review.",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
@@ -29,6 +29,12 @@
     }
   ],
   "options_page": "options/options.html",
+  "web_accessible_resources": [
+    {
+      "resources": ["icons/icon48.png"],
+      "matches": ["http://*/*", "https://*/*"]
+    }
+  ],
   "permissions": ["storage", "activeTab", "scripting"],
   "host_permissions": [
     "http://127.0.0.1/*",

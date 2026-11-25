@@ -16,6 +16,51 @@ const SKIP_NAME_PATTERN = /password|ssn|social.?security|credit.?card|card.?numb
 const seen = new WeakSet();
 let activeCard = null;
 
+// -- "this looks like an application" page banner ------------------------------------------
+
+const APPLICATION_KEYWORDS =
+  /\b(grant application|job application|apply now|submit your application|cover letter|resum[eé]|curriculum vitae|fellowship application|advisory board|board of advisors|letter of interest|statement of interest|proposal narrative|funding request|applicant|nomination form)\b/i;
+
+let bannerShown = false;
+let bannerDismissedForPage = false;
+
+function countFillableFields(root = document) {
+  return root.querySelectorAll(FIELD_SELECTOR).length;
+}
+
+function looksLikeApplication() {
+  if (countFillableFields() < 3) return false;
+  const sample = document.body.innerText.slice(0, 6000);
+  return APPLICATION_KEYWORDS.test(sample) || APPLICATION_KEYWORDS.test(document.title);
+}
+
+function showApplicationBanner() {
+  if (bannerShown || bannerDismissedForPage) return;
+  bannerShown = true;
+  const banner = document.createElement("div");
+  banner.className = "buster-page-banner";
+  banner.innerHTML = `
+    <img src="${chrome.runtime.getURL("icons/icon48.png")}" alt="" />
+    <span>This looks like an application. Buster can help draft the fields.</span>
+    <button class="buster-banner-start" type="button">Fill it in</button>
+    <button class="buster-banner-dismiss" type="button" aria-label="Dismiss">&times;</button>
+  `;
+  document.body.appendChild(banner);
+  banner.querySelector(".buster-banner-dismiss").addEventListener("click", () => {
+    banner.remove();
+    bannerDismissedForPage = true;
+  });
+  banner.querySelector(".buster-banner-start").addEventListener("click", () => {
+    banner.remove();
+    document.querySelectorAll(".buster-fill-btn")[0]?.scrollIntoView({ block: "center" });
+    scan(document);
+  });
+}
+
+function maybeShowBanner() {
+  if (looksLikeApplication()) showApplicationBanner();
+}
+
 function visible(el) {
   const r = el.getBoundingClientRect();
   return r.width > 20 && r.height > 10 && getComputedStyle(el).visibility !== "hidden";
@@ -177,10 +222,12 @@ function scan(root = document) {
 }
 
 scan();
+maybeShowBanner();
 const observer = new MutationObserver((mutations) => {
   for (const m of mutations) {
     if (m.addedNodes.length) scan(document);
   }
+  maybeShowBanner();
 });
 observer.observe(document.body, { childList: true, subtree: true });
 

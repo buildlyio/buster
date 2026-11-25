@@ -3,7 +3,9 @@
 Drafts and fills in grant, job, advisory and fellowship application form fields using
 your own local [Assistant](../../../assistant) (built on [Buster](../..)) — grounded in
 what it already knows about you, Buildly, NullRecords and Open Build, and rewritten to
-sound like you rather than an AI.
+sound like you rather than an AI. It also notices when a page looks like an application
+and offers to help, and can search for grants/jobs/fellowships/advisory openings that
+fit your profile.
 
 ## How it works
 
@@ -51,6 +53,22 @@ textareas. Click it — Buster drafts an answer using your profile/project conte
 rewrites it in your voice if you've added voice samples. Review the draft, edit it if
 needed, and click **Insert**.
 
+### "This looks like an application"
+
+When a page has several fillable fields and text like "grant application", "cover
+letter", "fellowship application" or "advisory board", Buster shows a small banner
+offering to help — click **Fill it in** to jump straight to the first field, or dismiss
+it for that page.
+
+### Finding opportunities
+
+Click the extension icon → **Opportunities** tab → **Search for opportunities**
+(optionally narrow it with a query like "open source sustainability grants"). Buster
+sends your Assistant profile to your cloud provider (requires cloud fallback, see
+below) with web search enabled, and lists real, current leads with a link and a
+one-line reason each fits — always AI-suggested, so verify the details on the actual
+posting before applying.
+
 ## Privacy
 
 - The extension only talks to the Assistant URL you configure (default
@@ -60,6 +78,9 @@ needed, and click **Insert**.
   this browser only, never synced or sent anywhere else.
 - Fields that look like passwords, card numbers, SSNs or bank routing/account numbers
   are skipped entirely; the extension never offers to draft those.
-- The Assistant requires the token for every `/api/fields/draft` request (unlike its
-  web UI/CLI, which are trusted automatically from this machine) — only you can draft
-  through the extension, not just anything that can reach port 8787.
+- The Assistant requires the token for every `/api/fields/*` request (unlike its web
+  UI/CLI, which are trusted automatically from this machine) — only you can draft or
+  pull your profile through the extension, not just anything that can reach port 8787.
+- Opportunity search sends your profile text (from Assistant) directly to your chosen
+  cloud provider, from your browser, using your own API key — only when you click
+  **Search for opportunities**, never automatically.
