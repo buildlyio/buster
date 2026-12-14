@@ -2,7 +2,7 @@
 
 Runs as an asyncio task inside the API process. Requires no LLM. Alert codes:
   buster_unavailable, ollama_unavailable, low_disk, high_memory,
-  lan_model_unavailable, dns_failure, node_unavailable
+  lan_model_unavailable, dns_failure, node_unavailable, site_<id> (website fleet)
 """
 
 from __future__ import annotations
@@ -103,6 +103,15 @@ class Scheduler:
                                        f"Configured LAN model unavailable ({url})")
                 if a:
                     raised.append(a.model_dump())
+
+        # Website fleet: kicks off a background check when the report is stale and
+        # mirrors per-site errors into alerts. Optional — never breaks the loop.
+        try:
+            from buster.tools.packs.website_fleet import scheduled_fleet_tick
+
+            raised += await scheduled_fleet_tick()
+        except Exception:  # noqa: BLE001
+            pass
 
         for a in raised:
             await get_event_bus().publish(

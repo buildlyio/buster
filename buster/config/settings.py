@@ -170,6 +170,16 @@ class SchedulerConfig(BaseModel):
     high_memory_percent: float = 90.0
 
 
+class FleetConfig(BaseModel):
+    """Website fleet (ForgeWeb-managed sites) — see the website_fleet tool pack."""
+
+    enabled: bool = True
+    # Directory holding sites.yaml and fleet.py.
+    dir: str = "~/Projects/marketing/websites/fleet"
+    # Run a full fleet check when the latest report is older than this.
+    check_interval_hours: float = 24.0
+
+
 class OnboardingConfig(BaseModel):
     completed: bool = False
 
@@ -216,6 +226,7 @@ class BusterConfig(BaseModel):
     voice: VoiceConfig = Field(default_factory=VoiceConfig)
     runtimes: RuntimesConfig = Field(default_factory=RuntimesConfig)
     scheduler: SchedulerConfig = Field(default_factory=SchedulerConfig)
+    fleet: FleetConfig = Field(default_factory=FleetConfig)
     onboarding: OnboardingConfig = Field(default_factory=OnboardingConfig)
     ui: UIConfig = Field(default_factory=UIConfig)
     agent: AgentModeConfig = Field(default_factory=AgentModeConfig)

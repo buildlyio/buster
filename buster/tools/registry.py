@@ -32,6 +32,7 @@ _BUILTIN_PACKS = [
     "buster.tools.packs.buildly_workspace",
     "buster.tools.packs.terminal",
     "buster.tools.packs.coding",
+    "buster.tools.packs.website_fleet",
 ]
 
 
@@ -76,6 +77,7 @@ class ToolRegistry:
             "files": "Read Buster's own data files",
             "buildly_workspace": "Connect optional Buildly Workspace tools",
             "core": "Report time and this machine's capabilities",
+            "website_fleet": "Monitor and maintain the ForgeWeb website fleet (health, feeds, links, ForgeWeb updates)",
         }
         by_pack: dict[str, list[str]] = {}
         for t in self._tools.values():
